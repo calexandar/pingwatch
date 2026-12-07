@@ -1,12 +1,15 @@
 package bootstrap
 
 import (
+	"errors"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -54,8 +57,36 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
+	props := inertia.Props{
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
-	}, nil
+	}
+
+	user := models.CurrentUser(r)
+	if user == nil {
+		return props, nil
+	}
+
+	if err := model.Load(r, user, "teams", "current_team"); err != nil {
+		return nil, err
+	}
+
+	props["auth"] = inertia.Props{"user": user}
+	props["currentTeam"] = user.CurrentTeam
+	props["teams"] = user.Teams
+
+	if user.CurrentTeamID != nil {
+		role, err := model.Query[models.TeamMember]().
+			WhereEq("team_id", *user.CurrentTeamID).
+			WhereEq("user_id", user.ID).
+			Value[string](r, "role")
+		if _, missing := errors.AsType[*db.NotFoundError](err); err != nil && !missing {
+			return nil, err
+		}
+		if err == nil {
+			props["currentTeamRole"] = role
+		}
+	}
+
+	return props, nil
 }
