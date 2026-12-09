@@ -28,7 +28,7 @@ func TestNavigationPagesRender(t *testing.T) {
 
 	pages := map[string]string{
 		"/dashboard":    "Dashboard",
-		"/monitors":     "Monitors/Index",
+		"/monitors":     "monitors/index",
 		"/incidents":    "Incidents/Index",
 		"/status-pages": "StatusPages/Index",
 		"/integrations": "Integrations/Index",

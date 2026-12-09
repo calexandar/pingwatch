@@ -11,6 +11,9 @@ import (
 	"app/handlers/dashboard"
 	"app/handlers/incidents"
 	"app/handlers/integrations"
+	"app/handlers/monitorchecks"
+	"app/handlers/monitorpauses"
+	"app/handlers/monitorresumes"
 	"app/handlers/monitors"
 	"app/handlers/passwords"
 	"app/handlers/registrations"
@@ -41,7 +44,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 
 		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+
 		route.Get("/monitors", monitors.Index).Name("monitors.index")
+		route.Get("/monitors/create", monitors.Create).Name("monitors.create")
+		route.Post("/monitors", monitors.Store).Name("monitors.store")
+		route.Get("/monitors/{monitor}", monitors.Show).Name("monitors.show")
+		route.Get("/monitors/{monitor}/edit", monitors.Edit).Name("monitors.edit")
+		route.Put("/monitors/{monitor}", monitors.Update).Name("monitors.update")
+		route.Delete("/monitors/{monitor}", monitors.Destroy).Name("monitors.destroy")
+		route.Post("/monitors/{monitor}/pause", monitorpauses.Store).Name("monitors.pause")
+		route.Post("/monitors/{monitor}/resume", monitorresumes.Store).Name("monitors.resume")
+		route.Post("/monitors/{monitor}/check", monitorchecks.Store).Name("monitors.check")
+
 		route.Get("/incidents", incidents.Index).Name("incidents.index")
 		route.Get("/status-pages", statuspages.Index).Name("status-pages.index")
 		route.Get("/integrations", integrations.Index).Name("integrations.index")

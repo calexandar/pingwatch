@@ -31,6 +31,32 @@ export interface Team {
     updated_at: string;
 }
 
+export type MonitorMethod = 'GET' | 'HEAD' | 'POST';
+
+export type MonitorStatus = 'pending' | 'up' | 'degraded' | 'down' | 'paused';
+
+export interface Monitor {
+    id: number;
+    team_id: number;
+    name: string;
+    url: string;
+    method: MonitorMethod;
+    interval_seconds: number;
+    timeout_seconds: number;
+    expected_status_codes: number[];
+    failure_threshold: number;
+    recovery_threshold: number;
+    status: MonitorStatus;
+    consecutive_failures: number;
+    consecutive_successes: number;
+    last_checked_at: string | null;
+    next_check_at: string;
+    last_response_time_ms: number | null;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface SharedProps {
     name: string;
     status: string | null;

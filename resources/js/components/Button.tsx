@@ -1,8 +1,11 @@
 import type { ButtonHTMLAttributes } from 'react';
 
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Size = 'sm' | 'md';
+
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-    size?: 'sm' | 'md';
+    variant?: Variant;
+    size?: Size;
 }
 
 const variants = {
@@ -18,12 +21,10 @@ const sizes = {
     md: 'px-3.5 py-2 text-sm',
 };
 
+export function buttonClass(variant: Variant = 'primary', size: Size = 'md', className = '') {
+    return `inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`;
+}
+
 export default function Button({ variant = 'primary', size = 'md', className = '', type = 'button', ...props }: Props) {
-    return (
-        <button
-            type={type}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
-            {...props}
-        />
-    );
+    return <button type={type} className={buttonClass(variant, size, className)} {...props} />;
 }
